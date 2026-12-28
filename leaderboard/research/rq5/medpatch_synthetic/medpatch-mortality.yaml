@@ -1,0 +1,40 @@
+{
+  "paper": {
+    "title": "MedPatch: Confidence-Guided Multi-Stage Fusion for Multimodal Clinical Data",
+    "citation": "Baraa Al Jorf and Farah E. Shamout, MLHC 2025, PMLR 298. https://proceedings.mlr.press/v298/jorf25a.html",
+    "locator": "Table 3, MedPatch (Ours), In-hospital Mortality. Table C1, multimodal, late prediction.",
+    "dataset": "MIMIC-IV with MIMIC-CXR and MIMIC-IV-Note radiology reports",
+    "task": "In-hospital mortality, first 48 ICU hours, EHR + CXR + radiology reports",
+    "metrics": [
+      {"name": "roc_auc", "reported_value": 0.876},
+      {"name": "pr_auc", "reported_value": 0.558}
+    ]
+  },
+  "controls": {
+    "dataset": {
+      "name": "MIMIC4Dataset",
+      "params": {
+        "ehr_tables": ["chartevents", "labevents"],
+        "cxr_tables": ["metadata"],
+        "note_tables": ["radiology"]
+      }
+    },
+    "task": {
+      "name": "MedPatchMortalityMIMIC4",
+      "params": {"image_size": 224, "bin_hours": 1, "paired_only": false}
+    },
+    "split": {"strategy": "patient", "ratios": [0.7, 0.1, 0.2]},
+    "seeds": [0, 42, 1337],
+    "deviations": [
+      "New patient splits at the paper ratios. Exact membership and seeds are unverified.",
+      "PyHealth times the 48 h window from ICU admission and checks report storage time. The paper describes 48 h from the first entry.",
+      "The proposed logistic regression control differs from the paper comparators.",
+      "Withhold the paper pr_auc difference until average precision equivalence is verified."
+    ]
+  },
+  "reproduction": {
+    "model": "pyhealth.models.medpatch.MedPatch",
+    "params": {"max_ehr_length": 48}
+  },
+  "baseline": {"model": "logistic_regression"}
+}
